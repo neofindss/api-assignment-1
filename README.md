@@ -1,7 +1,7 @@
 # CCZG506 - Cloud-Native ML Data Science Application
 ## Assignment I: API-Driven Cloud Solutions
 
-**Group No:** [To be filled]
+**Group No:** 13
 **Duration:** 01-March-2026 to 05-April-2026
 **Total Marks:** 15
 
