@@ -350,7 +350,7 @@ Response:
 - **Lambda Deployment Failed:** Verify IAM role permissions for Lambda execution
 - **Step Functions Not Triggering:** Check EventBridge rule in CloudWatch Events
 
-**Questions?** Email: shreyas.rao@pilani.bits-pilani.ac.in
+
 
 ---
 
