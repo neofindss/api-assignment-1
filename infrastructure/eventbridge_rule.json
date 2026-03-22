@@ -1,0 +1,30 @@
+{
+  "Name": "ml-pipeline-schedule",
+  "Description": "Trigger ML pipeline every 3 minutes",
+  "ScheduleExpression": "rate(3 minutes)",
+  "State": "ENABLED",
+  "Targets": [
+    {
+      "Arn": "arn:aws:states:us-east-1:ACCOUNT-ID:stateMachine:ml-data-pipeline",
+      "RoleArn": "arn:aws:iam::ACCOUNT-ID:role/eventbridge-stepfunctions-role",
+      "Id": "1",
+      "DeadLetterConfig": {
+        "Arn": "arn:aws:sqs:us-east-1:ACCOUNT-ID:ml-pipeline-dlq"
+      },
+      "Input": {
+        "execution_id": "auto-generated",
+        "triggered_at": "2026-03-22T10:30:00Z"
+      }
+    }
+  ],
+  "Tags": [
+    {
+      "Key": "Project",
+      "Value": "ML-Pipeline"
+    },
+    {
+      "Key": "Environment",
+      "Value": "production"
+    }
+  ]
+}

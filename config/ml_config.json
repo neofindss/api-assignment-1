@@ -1,0 +1,73 @@
+{
+  "models": {
+    "train_test_split": 0.7,
+    "random_state": 42,
+    "algorithms": [
+      {
+        "name": "logistic_regression",
+        "type": "classification",
+        "hyperparameters": {
+          "max_iter": 200,
+          "solver": "lbfgs",
+          "random_state": 42
+        },
+        "description": "Baseline classification model - fast and interpretable"
+      },
+      {
+        "name": "random_forest",
+        "type": "classification",
+        "hyperparameters": {
+          "n_estimators": 100,
+          "max_depth": 10,
+          "min_samples_split": 5,
+          "random_state": 42
+        },
+        "description": "Ensemble method - higher accuracy with feature importance"
+      }
+    ]
+  },
+  "evaluation": {
+    "metrics": [
+      {
+        "name": "accuracy",
+        "description": "Proportion of correct predictions",
+        "sklearn_metric": "accuracy_score"
+      },
+      {
+        "name": "precision",
+        "description": "True positives / (true positives + false positives)",
+        "sklearn_metric": "precision_score"
+      },
+      {
+        "name": "recall",
+        "description": "True positives / (true positives + false negatives)",
+        "sklearn_metric": "recall_score"
+      },
+      {
+        "name": "f1_score",
+        "description": "Harmonic mean of precision and recall",
+        "sklearn_metric": "f1_score"
+      }
+    ],
+    "primary_metric": "accuracy",
+    "threshold_for_deployment": 0.85
+  },
+  "monitoring": {
+    "log_metrics_to_cloudwatch": true,
+    "cloudwatch_namespace": "MLPipeline/Models",
+    "metrics_to_log": [
+      "accuracy",
+      "precision",
+      "recall",
+      "f1_score",
+      "training_time_seconds",
+      "inference_time_ms"
+    ]
+  },
+  "model_versioning": {
+    "enabled": true,
+    "storage_path": "models/",
+    "save_format": "joblib",
+    "metadata_file": "models/metadata.json"
+  }
+}

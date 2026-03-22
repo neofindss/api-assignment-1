@@ -1,0 +1,98 @@
+{
+  "Comment": "ML Data Pipeline - Runs every 3 minutes",
+  "StartAt": "ValidateInput",
+  "States": {
+    "ValidateInput": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "ml-validate-input",
+        "Payload": {
+          "action": "validate"
+        }
+      },
+      "Next": "IngestData",
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "HandleError"
+        }
+      ]
+    },
+    "IngestData": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "ml-ingest-data",
+        "Payload": {
+          "action": "ingest"
+        }
+      },
+      "Next": "PreprocessData",
+      "Retry": [
+        {
+          "ErrorEquals": ["States.TaskFailed"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2.0
+        }
+      ]
+    },
+    "PreprocessData": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "ml-preprocess-data",
+        "Payload": {
+          "action": "preprocess"
+        }
+      },
+      "Next": "GenerateEDA",
+      "Timeout": "60"
+    },
+    "GenerateEDA": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "ml-generate-eda",
+        "Payload": {
+          "action": "eda"
+        }
+      },
+      "Next": "LogMetrics"
+    },
+    "LogMetrics": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:cloudwatch:putMetricData",
+      "Parameters": {
+        "Namespace": "MLPipeline/DataOps",
+        "MetricData": [
+          {
+            "MetricName": "PipelineExecutionCount",
+            "Value": 1,
+            "Unit": "Count"
+          }
+        ]
+      },
+      "Next": "Success"
+    },
+    "Success": {
+      "Type": "Succeed"
+    },
+    "HandleError": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "arn:aws:sns:us-east-1:ACCOUNT-ID:ml-pipeline-errors",
+        "Subject": "ML Pipeline Execution Failed",
+        "Message.$": "$.detail"
+      },
+      "Next": "Fail"
+    },
+    "Fail": {
+      "Type": "Fail",
+      "Error": "PipelineExecutionFailed",
+      "Cause": "One or more pipeline steps failed"
+    }
+  }
+}

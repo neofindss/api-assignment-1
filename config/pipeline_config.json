@@ -1,0 +1,57 @@
+{
+  "pipeline": {
+    "name": "ml-data-pipeline",
+    "version": "1.0",
+    "schedule": "rate(3 minutes)",
+    "description": "Automated data pipeline: ingest → preprocess → EDA → monitor"
+  },
+  "data_ingestion": {
+    "source": "kaggle",
+    "dataset": "iris",
+    "download_path": "data/raw/",
+    "file_format": "csv",
+    "validation": {
+      "min_rows": 100,
+      "required_columns": ["sepal_length", "sepal_width", "petal_length", "petal_width", "species"]
+    }
+  },
+  "preprocessing": {
+    "handle_missing": {
+      "strategy": "mean",
+      "columns": ["numeric"]
+    },
+    "normalization": {
+      "method": "standard_scaler",
+      "apply_to": "numeric_columns"
+    },
+    "encoding": {
+      "categorical_columns": ["species"],
+      "method": "one_hot"
+    }
+  },
+  "eda": {
+    "correlation_threshold": 0.7,
+    "feature_importance_method": "tree_importance",
+    "visualizations": [
+      "correlation_heatmap",
+      "distribution_plots",
+      "scatter_plots",
+      "box_plots"
+    ]
+  },
+  "monitoring": {
+    "log_level": "INFO",
+    "cloudwatch_enabled": true,
+    "metrics_to_track": [
+      "data_quality_score",
+      "missing_value_percentage",
+      "execution_time_seconds",
+      "records_processed"
+    ]
+  },
+  "output": {
+    "processed_data_path": "data/processed/iris_processed.csv",
+    "metadata_path": "data/metadata/pipeline_metadata.json",
+    "eda_reports_path": "data/metadata/eda_report.html"
+  }
+}

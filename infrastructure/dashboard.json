@@ -1,0 +1,183 @@
+{
+  "widgets": [
+    {
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 24,
+      "height": 1,
+      "properties": {
+        "markdown": "# ML Pipeline Monitoring Dashboard\n**Status:** Production | **Last Updated:** Now | **Region:** us-east-1"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 1,
+      "width": 6,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          ["MLPipeline/DataOps", "PipelineExecutionCount", {"stat": "Sum"}]
+        ],
+        "period": 300,
+        "stat": "Sum",
+        "region": "us-east-1",
+        "title": "Pipeline Executions (5 min)",
+        "yAxis": {
+          "left": {
+            "min": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 6,
+      "y": 1,
+      "width": 6,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          ["MLPipeline/Models", "ModelAccuracy", {"stat": "Average"}],
+          [".", "ModelPrecision", {"stat": "Average"}],
+          [".", "ModelRecall", {"stat": "Average"}]
+        ],
+        "period": 300,
+        "stat": "Average",
+        "region": "us-east-1",
+        "title": "Model Performance Metrics",
+        "yAxis": {
+          "left": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 1,
+      "width": 6,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          ["AWS/Lambda", "Duration", {"statistics": ["Average"]}, {"dimensions": {"FunctionName": "ml-pipeline-metrics"}}],
+          ["...", {"dimensions": {"FunctionName": "ml-pipeline-status"}}]
+        ],
+        "period": 300,
+        "stat": "Average",
+        "region": "us-east-1",
+        "title": "Lambda Execution Time (ms)",
+        "yAxis": {
+          "left": {
+            "min": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 18,
+      "y": 1,
+      "width": 6,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          ["AWS/Lambda", "Errors", {"stat": "Sum"}, {"dimensions": {"FunctionName": "ml-pipeline-metrics"}}],
+          ["...", {"dimensions": {"FunctionName": "ml-pipeline-status"}}],
+          ["AWS/ApiGateway", "4XXError", {"stat": "Sum"}],
+          [".", "5XXError", {"stat": "Sum"}]
+        ],
+        "period": 300,
+        "stat": "Sum",
+        "region": "us-east-1",
+        "title": "Error Count (5 min)",
+        "yAxis": {
+          "left": {
+            "min": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "log",
+      "x": 0,
+      "y": 7,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "query": "fields @timestamp, @message\n| filter @message like /ERROR|FAILED/\n| stats count() by @message",
+        "region": "us-east-1",
+        "title": "Recent Errors",
+        "queryId": "errors-query"
+      }
+    },
+    {
+      "type": "log",
+      "x": 12,
+      "y": 7,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "query": "fields @timestamp, @message, @duration\n| filter @message like /Pipeline|Execution/\n| stats avg(@duration) as avg_duration, max(@duration) as max_duration by @message",
+        "region": "us-east-1",
+        "title": "Execution Duration Analysis",
+        "queryId": "duration-query"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 13,
+      "width": 8,
+      "height": 4,
+      "properties": {
+        "metrics": [
+          ["AWS/ApiGateway", "Count", {"stat": "Sum"}],
+          [".", "Latency", {"stat": "Average"}]
+        ],
+        "period": 60,
+        "stat": "Sum",
+        "region": "us-east-1",
+        "title": "API Gateway Activity"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 8,
+      "y": 13,
+      "width": 8,
+      "height": 4,
+      "properties": {
+        "metrics": [
+          ["AWS/States", "ExecutionsFailed", {"stat": "Sum"}],
+          [".", "ExecutionsSucceeded", {"stat": "Sum"}],
+          [".", "ExecutionTime", {"stat": "Average"}]
+        ],
+        "period": 300,
+        "stat": "Sum",
+        "region": "us-east-1",
+        "title": "Step Functions Status"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 16,
+      "y": 13,
+      "width": 8,
+      "height": 4,
+      "properties": {
+        "metrics": [
+          ["AWS/S3", "BucketSizeBytes", {"stat": "Average"}],
+          [".", "NumberOfObjects", {"stat": "Average"}]
+        ],
+        "period": 86400,
+        "stat": "Average",
+        "region": "us-east-1",
+        "title": "S3 Storage Usage"
+      }
+    }
+  ]
+}
